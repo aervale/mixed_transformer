@@ -2,8 +2,9 @@ from config import GPTConfig
 from models import Transformer
 from train import train_model
 from utils import device
-from data import vocab_size
+from data import vocab_size, datasets, data_losses
 from eval import test_model
+from torch.optim.lr_scheduler import LinearLR, CosineAnnealingLR, SequentialLR
 
 from checkpoint_manager import save_checkpoint, load_checkpoint
 import torch
@@ -14,21 +15,25 @@ hp_lossi, ss_lossi, wiki_lossi = [], [], []
 
 model = Transformer(config.d_model, config.pdrop, config.block_size, config.d_ff, config.heads, config.layers, vocab_size).to(device)
 optimizer = torch.optim.AdamW(model.parameters(), lr = 3e-4)
+lin_sched = LinearLR(optimizer, 0.01, 1, config.wu_steps)
+cos_sched = CosineAnnealingLR(optimizer, config.total_steps*config.steps_per_trial-config.wu_steps, 3e-5)
 
-# load_checkpoint("../checkpoints/checkpt.pt", model, optimizer, map_location="cpu")
+scheduler = SequentialLR(optimizer, schedulers = [lin_sched, cos_sched], milestones=[config.wu_steps])
 
-for i in range(100):
-  train_model(model, 1000, optimizer)
+# best_ave_loss, config = load_checkpoint("checkpoints/checkpt.pt", model, optimizer, map_location="cpu")
+# print(f'best ave loss is {best_ave_loss}')
+best_ave_loss = float("inf")
+
+for i in range(config.total_steps):
+  train_model(model, config.steps_per_trial, scheduler, optimizer)
   
-  hp_loss = test_model(model, "hp", 10)
-  hp_lossi.append(hp_loss)
-  wiki_loss = test_model(model, "wiki", 10)
-  wiki_lossi.append(wiki_loss)
-  ss_loss = test_model(model, "ss", 10)
-  ss_lossi.append(ss_loss)
-  ave_loss = sum([hp_loss, wiki_loss, ss_loss]) / 3
-  print(f'trial {i}, hploss: {hp_loss}, wikiloss: {wiki_loss}, ssloss: {ss_loss}')
+  for dataset in datasets:
+    set_loss = test_model(model, dataset, 100)
+    data_losses[dataset].append(set_loss)
+
+  ave_loss = sum(data_losses.values()) / len(data_losses)
+  print(f'trial {i}, hploss: {data_losses["hp"]}, wikiloss: {data_losses["wiki"]}, ssloss: {data_losses["ss"]}')
   if ave_loss < best_ave_loss:
     best_ave_loss = ave_loss
     print(f'new best ave loss of {ave_loss}')
-    save_checkpoint('checkpoints/checkpt.pt', model, optimizer, best_ave_loss)
+    save_checkpoint('checkpoints/checkpt.pt', model, optimizer, scheduler, best_ave_loss, config)

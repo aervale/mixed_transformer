@@ -43,7 +43,7 @@ class TransformerModule(nn.Module):
     self.heads = MultiHead(d_model, pdrop, block_size, heads) #for if there are multiple heads
     self.ff = nn.Sequential(
         nn.Linear(d_model, d_ff),
-        nn.ReLU(),
+        nn.GELU(),
         nn.Linear(d_ff, d_model),
         nn.Dropout(pdrop)
     )

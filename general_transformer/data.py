@@ -48,3 +48,10 @@ train_blocks = hp_train + ss_train + wiki_train
 random.shuffle(train_blocks)
 
 vocab_size = enc.n_vocab
+
+datasets = ["hp", "ss", "wiki"]
+data_losses = {
+    "hp": [],
+    "ss": [],
+    "wiki": []
+}
