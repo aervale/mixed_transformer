@@ -1,4 +1,4 @@
-from data import hp_test, wiki_test, git_test
+from data import hp_test, wiki_test, ss_test
 from utils import get_batch
 import torch
 
@@ -8,9 +8,9 @@ def test_model(model, split, num_iters):
   split_dict = {
     "hp": hp_test,
     "wiki": wiki_test,
-    "git": git_test
+    "ss": ss_test
   }
   split = split_dict.get(split, None)
   x, y = get_batch(split, num_iters)
   loss, _ = model(x, y)
-  return loss
+  return loss.item()

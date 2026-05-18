@@ -5,15 +5,6 @@ import os
 import random
 from config import GPTConfig
 
-enc = tiktoken.get_encoding("cl100k_base")
-
-login(token=os.getenv("HF_TOKEN"))
-
-hp_data = load_dataset("elricwan/HarryPotter", split="train")
-hp_tokens = enc.encode(hp_data[7]["content"])
-hp_tok_len = len(hp_tokens)
-print(f'there are {hp_tok_len} tokens in harry potters ds')
-
 def tokenize_up_to(dataset, text_col, max_tokens):
     toks = []
     for ex in dataset:
@@ -23,11 +14,16 @@ def tokenize_up_to(dataset, text_col, max_tokens):
             break
     return toks
 
-git_data = load_dataset(
-    "codeparrot/github-code", 
-    streaming=True,
-    split = "train"
-).rename_column("code", "text")
+enc = tiktoken.get_encoding("cl100k_base")
+
+login(token=os.getenv("HF_TOKEN"))
+
+hp_data = load_dataset("elricwan/HarryPotter", split="train")
+hp_tokens = enc.encode(hp_data[7]["content"]) #7th index is all the books
+hp_tok_len = len(hp_tokens)
+print(f'there are {hp_tok_len} tokens in harry potters ds')
+
+ss_data = load_dataset("CompactLM/thy-shakespeare", split="train")
 
 wiki_data = load_dataset(
     "HuggingFaceFW/fineweb", 
@@ -36,7 +32,7 @@ wiki_data = load_dataset(
     split = "train"
 )
 
-git_tokens = tokenize_up_to(git_data, "text", hp_tok_len)
+ss_tokens = tokenize_up_to(ss_data, "text", hp_tok_len)
 wiki_tokens = tokenize_up_to(wiki_data, "text", hp_tok_len)
 
 def make_splits(dataset, block_size=GPTConfig.block_size, test_split = 0.1):
@@ -45,10 +41,10 @@ def make_splits(dataset, block_size=GPTConfig.block_size, test_split = 0.1):
     return batch[split_idx:], batch[:split_idx]
 
 hp_train, hp_test = make_splits(hp_tokens)
-git_train, git_test = make_splits(git_tokens)
+ss_train, ss_test = make_splits(ss_tokens)
 wiki_train, wiki_test = make_splits(wiki_tokens)
 
-train_blocks = hp_train + git_train + wiki_train
+train_blocks = hp_train + ss_train + wiki_train
 random.shuffle(train_blocks)
 
 vocab_size = enc.n_vocab
