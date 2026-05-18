@@ -11,6 +11,8 @@ class GPTConfig:
   d_ff:       int = 1024
   batch_size: int = 16
 
-  total_steps:int=1000
+  trials:     int=1000
   steps_per_trial:int=1000
+  total_steps:int=1000000 #trials * steps_per_trial
+
   wu_steps:   int=10000
