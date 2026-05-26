@@ -2,3 +2,4 @@ general_transformer/.env
 general_transformer/Untitled.ipynb
 general_transformer/data_playground.ipynb
 checkpoints/checkpt.pt
+checkpoints/checkpt2.pt
