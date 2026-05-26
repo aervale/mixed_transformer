@@ -85,7 +85,7 @@ class Transformer(nn.Module):
   def generate(self, idx, max_tokens):
     for _ in range(max_tokens):
       #idx shape is B x T
-      cur_idx = idx[:, :self.block_size]
+      cur_idx = idx[:, -self.block_size:]
       loss, logits = self.forward(cur_idx)
       probs = F.softmax(logits[:, -1, :], dim=-1)
       ch = torch.multinomial(probs, num_samples = 1, replacement=True)

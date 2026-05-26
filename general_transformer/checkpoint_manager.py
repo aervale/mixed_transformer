@@ -1,4 +1,5 @@
 import torch
+from config import GPTConfig
 
 def save_checkpoint(file_name, model, optimizer, scheduler, best_ave_loss, config):
   checkpoint = {
@@ -6,7 +7,6 @@ def save_checkpoint(file_name, model, optimizer, scheduler, best_ave_loss, confi
     "optimizer_state_dict": optimizer.state_dict(),
     "scheduler_state_dict": scheduler.state_dict(),
     "best_ave_loss": best_ave_loss,
-    "config": config
   }
   torch.save(checkpoint, file_name)
 
@@ -17,7 +17,7 @@ def load_checkpoint(file_name, model, optimizer, scheduler=None, map_location="c
     optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
     if scheduler is not None:
       scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
-    return checkpoint["best_ave_loss"], checkpoint["config"]
+    return checkpoint["best_ave_loss"]
   except FileNotFoundError:
     print("File was not found, starting from scratch.")
     return float("inf")

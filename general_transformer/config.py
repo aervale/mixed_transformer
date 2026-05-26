@@ -3,7 +3,7 @@ from dataclasses import dataclass
 @dataclass
 class GPTConfig:
   d_model:    int = 256
-  pdrop:      float = 0.1
+  pdrop:      float = 0.2
   block_size: int = 64
   layers:     int = 6
   heads:      int = 8
@@ -11,8 +11,8 @@ class GPTConfig:
   d_ff:       int = 1024
   batch_size: int = 16
 
-  trials:     int=1000
+  trials:     int=100
   steps_per_trial:int=1000
-  total_steps:int=1000000 #trials * steps_per_trial
+  total_steps:int=100000 #trials * steps_per_trial
 
-  wu_steps:   int=10000
+  wu_steps:   int=1000 # 1% of total steps
